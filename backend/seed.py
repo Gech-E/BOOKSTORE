@@ -5,7 +5,7 @@ from app.core.database import SessionLocal, engine
 from app.core.security import get_password_hash
 from app.models.user import User, RoleEnum
 from app.models.book import Category, Book
-from app.models.base import Base
+from app.core.database import Base
 import app.models # ensure all models loaded
 
 def seed_db():
