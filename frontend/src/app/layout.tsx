@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 import Providers from "@/components/providers";
+import ChatBot from "@/components/chatbot";
 
 export const metadata: Metadata = {
   title: "Bookstore App",
@@ -27,7 +28,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <ChatBot />
+        </Providers>
       </body>
     </html>
   );
