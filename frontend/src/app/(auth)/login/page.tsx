@@ -11,6 +11,7 @@ import { useAuthStore } from "@/store/auth-store";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Eye, EyeOff } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 
@@ -26,6 +27,7 @@ export default function LoginPage() {
   const setAuth = useAuthStore((state) => state.setAuth);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -39,12 +41,12 @@ export default function LoginPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const formData = new FormData();
-      formData.append("username", data.username);
-      formData.append("password", data.password);
+      const params = new URLSearchParams();
+      params.append("username", data.username);
+      params.append("password", data.password);
 
       // 1. Get token
-      const tokenResponse = await api.post("/auth/login", formData, {
+      const tokenResponse = await api.post("/auth/login", params, {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
       });
       const token = tokenResponse.data.access_token;
@@ -80,29 +82,38 @@ export default function LoginPage() {
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" className="text-slate-700">Email</Label>
             <Input 
               id="email" 
               type="email" 
               placeholder="m@example.com" 
               {...register("username")}
-              className={errors.username ? "border-red-500 focus-visible:ring-red-500" : ""}
+              className={`bg-slate-50 text-slate-900 border-slate-200 focus-visible:ring-blue-500 ${errors.username ? "border-red-500 focus-visible:ring-red-500" : ""}`}
             />
             {errors.username && <p className="text-xs text-red-500">{errors.username.message}</p>}
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-slate-700">Password</Label>
               <Link href="/forgot-password" className="text-sm font-medium text-blue-600 hover:text-blue-500">
                 Forgot password?
               </Link>
             </div>
-            <Input 
-              id="password" 
-              type="password" 
-              {...register("password")}
-              className={errors.password ? "border-red-500 focus-visible:ring-red-500" : ""}
-            />
+            <div className="relative">
+              <Input 
+                id="password" 
+                type={showPassword ? "text" : "password"} 
+                {...register("password")}
+                className={`bg-slate-50 text-slate-900 border-slate-200 focus-visible:ring-blue-500 pr-10 ${errors.password ? "border-red-500 focus-visible:ring-red-500" : ""}`}
+              />
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
             {errors.password && <p className="text-xs text-red-500">{errors.password.message}</p>}
           </div>
         </CardContent>

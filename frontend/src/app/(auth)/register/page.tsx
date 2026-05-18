@@ -10,6 +10,7 @@ import api from "@/lib/axios";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Eye, EyeOff } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 
@@ -29,6 +30,8 @@ export default function RegisterPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const {
     register,
@@ -73,44 +76,62 @@ export default function RegisterPage() {
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="name">Full Name</Label>
+            <Label htmlFor="name" className="text-slate-700">Full Name</Label>
             <Input 
               id="name" 
               placeholder="John Doe" 
               {...register("name")}
-              className={errors.name ? "border-red-500 focus-visible:ring-red-500" : ""}
+              className={`bg-slate-50 text-slate-900 border-slate-200 focus-visible:ring-blue-500 ${errors.name ? "border-red-500 focus-visible:ring-red-500" : ""}`}
             />
             {errors.name && <p className="text-xs text-red-500">{errors.name.message}</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" className="text-slate-700">Email</Label>
             <Input 
               id="email" 
               type="email" 
               placeholder="m@example.com" 
               {...register("email")}
-              className={errors.email ? "border-red-500 focus-visible:ring-red-500" : ""}
+              className={`bg-slate-50 text-slate-900 border-slate-200 focus-visible:ring-blue-500 ${errors.email ? "border-red-500 focus-visible:ring-red-500" : ""}`}
             />
             {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input 
-              id="password" 
-              type="password" 
-              {...register("password")}
-              className={errors.password ? "border-red-500 focus-visible:ring-red-500" : ""}
-            />
+            <Label htmlFor="password" className="text-slate-700">Password</Label>
+            <div className="relative">
+              <Input 
+                id="password" 
+                type={showPassword ? "text" : "password"} 
+                {...register("password")}
+                className={`bg-slate-50 text-slate-900 border-slate-200 focus-visible:ring-blue-500 pr-10 ${errors.password ? "border-red-500 focus-visible:ring-red-500" : ""}`}
+              />
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
             {errors.password && <p className="text-xs text-red-500">{errors.password.message}</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm Password</Label>
-            <Input 
-              id="confirmPassword" 
-              type="password" 
-              {...register("confirmPassword")}
-              className={errors.confirmPassword ? "border-red-500 focus-visible:ring-red-500" : ""}
-            />
+            <Label htmlFor="confirmPassword" className="text-slate-700">Confirm Password</Label>
+            <div className="relative">
+              <Input 
+                id="confirmPassword" 
+                type={showConfirmPassword ? "text" : "password"} 
+                {...register("confirmPassword")}
+                className={`bg-slate-50 text-slate-900 border-slate-200 focus-visible:ring-blue-500 pr-10 ${errors.confirmPassword ? "border-red-500 focus-visible:ring-red-500" : ""}`}
+              />
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              >
+                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
             {errors.confirmPassword && <p className="text-xs text-red-500">{errors.confirmPassword.message}</p>}
           </div>
         </CardContent>
