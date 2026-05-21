@@ -1,42 +1,66 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ShoppingCart, Trash2, Plus, Minus, BookOpen, ArrowLeft, ArrowRight, ShieldCheck, Truck, Tag } from "lucide-react";
-
-interface CartItem {
-  id: number;
-  title: string;
-  author: string;
-  price: number;
-  quantity: number;
-}
-
-const INITIAL_CART: CartItem[] = [
-  { id: 1, title: "The Great Gatsby", author: "F. Scott Fitzgerald", price: 10.99, quantity: 1 },
-  { id: 2, title: "A Brief History of Time", author: "Stephen Hawking", price: 15.99, quantity: 2 },
-];
+import { ShoppingCart, Trash2, Plus, Minus, BookOpen, ArrowLeft, ArrowRight, ShieldCheck, Truck, Tag, Loader2, CheckCircle2 } from "lucide-react";
+import { useCartStore } from "@/store/cart-store";
+import { useAuthStore } from "@/store/auth-store";
+import { useToastStore } from "@/components/toaster";
 
 export default function CartPage() {
-  const [items, setItems] = useState<CartItem[]>(INITIAL_CART);
+  const { user } = useAuthStore();
+  const { cart, isLoading, loadCart, updateQuantity, removeItem, checkout } = useCartStore();
+  const { addToast } = useToastStore();
+  const router = useRouter();
   const [coupon, setCoupon] = useState("");
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  const updateQty = (id: number, delta: number) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item
-      )
-    );
-  };
+  useEffect(() => {
+    setMounted(true);
+    if (user) {
+      loadCart();
+    }
+  }, [user, loadCart]);
 
-  const removeItem = (id: number) => setItems((prev) => prev.filter((item) => item.id !== id));
-
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const items = cart?.items || [];
+  const subtotal = items.reduce((sum, item) => sum + (item.book?.price || 0) * item.quantity, 0);
   const shipping = subtotal > 50 ? 0 : 4.99;
   const total = subtotal + shipping;
+
+  const handleCheckout = async () => {
+    setCheckingOut(true);
+    try {
+      const order = await checkout(coupon || undefined);
+      addToast({ type: "success", message: `Order #${order.id} placed successfully!` });
+      router.push("/dashboard/orders");
+    } catch (err: any) {
+      addToast({ type: "error", message: err.message || "Checkout failed" });
+    } finally {
+      setCheckingOut(false);
+    }
+  };
+
+  if (!mounted) return null;
+
+  if (!user) {
+    return (
+      <div className="container py-20 px-4 mx-auto max-w-5xl text-center">
+        <div className="w-24 h-24 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-5">
+          <ShoppingCart className="h-12 w-12 text-slate-300" />
+        </div>
+        <h2 className="text-2xl font-bold text-slate-900 mb-2">Please log in</h2>
+        <p className="text-slate-500 mb-6">Log in to view your shopping cart</p>
+        <Link href="/login">
+          <Button className="bg-slate-900 hover:bg-slate-800 text-white h-12 px-8">Log In</Button>
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="container py-8 px-4 md:px-6 mx-auto max-w-5xl">
@@ -78,26 +102,28 @@ export default function CartPage() {
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <Link href={`/books/${item.id}`}>
+                      <Link href={`/books/${item.book_id}`}>
                         <h3 className="font-semibold text-slate-900 hover:text-blue-600 transition-colors line-clamp-1">
-                          {item.title}
+                          {item.book?.title || "Book"}
                         </h3>
                       </Link>
-                      <p className="text-sm text-slate-500 mt-0.5">{item.author}</p>
-                      <p className="text-lg font-bold text-slate-900 mt-2">${item.price.toFixed(2)}</p>
+                      <p className="text-sm text-slate-500 mt-0.5">{item.book?.author || ""}</p>
+                      <p className="text-lg font-bold text-slate-900 mt-2">${(item.book?.price || 0).toFixed(2)}</p>
                     </div>
 
                     {/* Quantity */}
                     <div className="flex items-center gap-0 border border-slate-200 rounded-lg overflow-hidden">
                       <button
-                        onClick={() => updateQty(item.id, -1)}
+                        onClick={() => {
+                          if (item.quantity > 1) updateQuantity(item.id, item.quantity - 1);
+                        }}
                         className="w-9 h-9 flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
                       <span className="w-10 text-center font-semibold text-slate-900 text-sm">{item.quantity}</span>
                       <button
-                        onClick={() => updateQty(item.id, 1)}
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         className="w-9 h-9 flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors"
                       >
                         <Plus className="h-3.5 w-3.5" />
@@ -106,7 +132,7 @@ export default function CartPage() {
 
                     {/* Subtotal & Remove */}
                     <div className="text-right flex-shrink-0">
-                      <p className="font-bold text-slate-900">${(item.price * item.quantity).toFixed(2)}</p>
+                      <p className="font-bold text-slate-900">${((item.book?.price || 0) * item.quantity).toFixed(2)}</p>
                       <button
                         onClick={() => removeItem(item.id)}
                         className="text-xs text-slate-400 hover:text-red-500 transition-colors mt-1 flex items-center gap-1 ml-auto"
@@ -137,7 +163,13 @@ export default function CartPage() {
                       className="pl-9 h-10 bg-slate-50 border-slate-200 text-sm"
                     />
                   </div>
-                  <Button variant="outline" className="h-10 border-slate-200 text-slate-700 hover:bg-slate-50 text-sm px-4">
+                  <Button
+                    variant="outline"
+                    className="h-10 border-slate-200 text-slate-700 hover:bg-slate-50 text-sm px-4"
+                    onClick={() => {
+                      if (coupon.trim()) addToast({ type: "info", message: "Coupon will be applied at checkout" });
+                    }}
+                  >
                     Apply
                   </Button>
                 </div>
@@ -164,8 +196,16 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                <Button className="w-full h-12 bg-gradient-to-r from-blue-500 to-emerald-500 hover:from-blue-600 hover:to-emerald-600 text-white border-0 text-base font-semibold shadow-md">
-                  Checkout <ArrowRight className="ml-2 h-4 w-4" />
+                <Button
+                  onClick={handleCheckout}
+                  disabled={checkingOut || items.length === 0}
+                  className="w-full h-12 bg-gradient-to-r from-blue-500 to-emerald-500 hover:from-blue-600 hover:to-emerald-600 text-white border-0 text-base font-semibold shadow-md"
+                >
+                  {checkingOut ? (
+                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</>
+                  ) : (
+                    <>Checkout <ArrowRight className="ml-2 h-4 w-4" /></>
+                  )}
                 </Button>
 
                 {/* Trust badges */}
