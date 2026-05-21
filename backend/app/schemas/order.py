@@ -1,44 +1,64 @@
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
+from app.schemas.book import BookResponse
 
-class CartItemBase(BaseModel):
+
+# ── Cart Schemas ─────────────────────────────────────────────────
+
+class CartItemAdd(BaseModel):
     book_id: int
     quantity: int = 1
 
-class CartItemCreate(CartItemBase):
-    pass
+class CartItemUpdate(BaseModel):
+    quantity: int
 
-class CartItemResponse(CartItemBase):
+class CartItemResponse(BaseModel):
     id: int
     cart_id: int
+    book_id: int
+    quantity: int
+    book: Optional[BookResponse] = None
 
     class Config:
         from_attributes = True
 
-class OrderItemBase(BaseModel):
+class CartResponse(BaseModel):
+    id: int
+    user_id: int
+    items: List[CartItemResponse] = []
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ── Order Schemas ────────────────────────────────────────────────
+
+class OrderItemResponse(BaseModel):
+    id: int
+    order_id: int
     book_id: int
     quantity: int
     price: float
-
-class OrderItemResponse(OrderItemBase):
-    id: int
-    order_id: int
+    book: Optional[BookResponse] = None
 
     class Config:
         from_attributes = True
 
-class OrderBase(BaseModel):
+class OrderCreate(BaseModel):
+    """Create order from cart. Server calculates total and validates stock."""
+    coupon_code: Optional[str] = None
+
+class OrderStatusUpdate(BaseModel):
+    status: str
+
+class OrderResponse(BaseModel):
+    id: int
+    user_id: int
     total_amount: float
     status: str
     payment_status: str
-
-class OrderCreate(BaseModel):
-    coupon_code: Optional[str] = None
-
-class OrderResponse(OrderBase):
-    id: int
-    user_id: int
     created_at: datetime
     items: List[OrderItemResponse] = []
 
