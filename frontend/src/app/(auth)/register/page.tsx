@@ -61,8 +61,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-xl">
-      <CardHeader className="space-y-1 text-center">
+    <Card className="shadow-2xl border border-slate-200/60 bg-white/90 backdrop-blur-xl">
+      <CardHeader className="space-y-2 text-center pb-2">
         <CardTitle className="text-3xl font-bold tracking-tight text-slate-900">Create an account</CardTitle>
         <CardDescription className="text-slate-500">
           Enter your information to get started
@@ -137,7 +137,7 @@ export default function RegisterPage() {
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <Button 
-            className="w-full bg-gradient-to-r from-blue-500 to-emerald-500 hover:from-blue-600 hover:to-emerald-600 text-white h-11 border-0" 
+            className="w-full bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-700 hover:to-emerald-600 text-white h-11 border-0 shadow-lg shadow-blue-500/20 transition-all" 
             type="submit" 
             disabled={isLoading}
           >
