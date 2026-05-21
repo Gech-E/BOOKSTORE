@@ -6,7 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { User, Mail, Lock, Shield, Save, CheckCircle2 } from "lucide-react";
+import { User, Mail, Lock, Shield, Save, CheckCircle2, Loader2 } from "lucide-react";
+import api from "@/lib/axios";
+import { useMutation } from "@tanstack/react-query";
 
 export default function SettingsPage() {
   const { user } = useAuthStore();
@@ -21,9 +23,26 @@ export default function SettingsPage() {
     confirm: "",
   });
 
+  const profileMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await api.put("/users/me", data);
+      return res.data;
+    },
+    onSuccess: (data) => {
+      useAuthStore.setState({ user: data });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    },
+  });
+
   const handleProfileSave = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    profileMutation.mutate(profileData);
+  };
+
+  const handlePasswordSave = () => {
+    if (passwords.new !== passwords.confirm) return;
+    profileMutation.mutate({ password: passwords.new });
+    setPasswords({ current: "", new: "", confirm: "" });
   };
 
   return (
@@ -92,8 +111,8 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex justify-end pt-2">
-            <Button onClick={handleProfileSave} className="bg-slate-900 hover:bg-slate-800 text-white">
-              <Save className="mr-2 h-4 w-4" /> Save Changes
+            <Button onClick={handleProfileSave} disabled={profileMutation.isPending} className="bg-slate-900 hover:bg-slate-800 text-white">
+              {profileMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} Save Changes
             </Button>
           </div>
         </CardContent>
@@ -146,8 +165,8 @@ export default function SettingsPage() {
             </div>
           </div>
           <div className="flex justify-end pt-2">
-            <Button variant="outline" className="border-slate-200 text-slate-700 hover:bg-slate-50">
-              <Lock className="mr-2 h-4 w-4" /> Update Password
+            <Button onClick={handlePasswordSave} disabled={profileMutation.isPending || !passwords.new || passwords.new !== passwords.confirm} variant="outline" className="border-slate-200 text-slate-700 hover:bg-slate-50">
+              {profileMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Lock className="mr-2 h-4 w-4" />} Update Password
             </Button>
           </div>
         </CardContent>

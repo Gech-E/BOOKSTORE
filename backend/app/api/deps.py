@@ -20,20 +20,15 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        print(f"DEBUG - token: {token}")
         payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.ALGORITHM])
-        print(f"DEBUG - payload: {payload}")
         user_id: str = payload.get("sub")
         if user_id is None:
             raise credentials_exception
         token_data = TokenData(id=user_id)
-    except JWTError as e:
-        print(f"DEBUG - JWTError: {e}")
+    except JWTError:
         raise credentials_exception
-        
-    print(f"DEBUG - token_data.id: {token_data.id} (type: {type(token_data.id)})")
+
     user = db.query(User).filter(User.id == int(token_data.id)).first()
-    print(f"DEBUG - found user: {user}")
     if user is None:
         raise credentials_exception
     return user

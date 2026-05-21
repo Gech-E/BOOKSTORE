@@ -11,7 +11,6 @@ from app.schemas.chat import (
     ChatConversationDetail,
 )
 from app.services.chat import ChatService
-from app.core.database import get_db
 
 router = APIRouter()
 

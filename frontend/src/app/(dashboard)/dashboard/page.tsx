@@ -10,55 +10,55 @@ export default function UserDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">Welcome back, {user?.name}!</h2>
-        <p className="text-muted-foreground">Here's an overview of your account.</p>
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Welcome back, {user?.name}!</h2>
+        <p className="text-slate-500 mt-1">Here's an overview of your account.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+        <Card className="border-slate-200 bg-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
-            <ShoppingBag className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-slate-900">Total Orders</CardTitle>
+            <ShoppingBag className="h-4 w-4 text-slate-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12</div>
-            <p className="text-xs text-muted-foreground">+2 from last month</p>
+            <div className="text-2xl font-bold text-slate-900">12</div>
+            <p className="text-xs text-slate-500">+2 from last month</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-slate-200 bg-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Wishlist Items</CardTitle>
-            <Heart className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-slate-900">Wishlist Items</CardTitle>
+            <Heart className="h-4 w-4 text-slate-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">8</div>
+            <div className="text-2xl font-bold text-slate-900">8</div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-slate-200 bg-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Books Read</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-slate-900">Books Read</CardTitle>
+            <BookOpen className="h-4 w-4 text-slate-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">24</div>
+            <div className="text-2xl font-bold text-slate-900">24</div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-slate-200 bg-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Reward Points</CardTitle>
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-slate-900">Reward Points</CardTitle>
+            <CreditCard className="h-4 w-4 text-slate-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">350</div>
-            <p className="text-xs text-muted-foreground">Equivalent to $3.50</p>
+            <div className="text-2xl font-bold text-slate-900">350</div>
+            <p className="text-xs text-slate-500">Equivalent to $3.50</p>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4">
+        <Card className="col-span-4 border-slate-200 bg-white">
           <CardHeader>
-            <CardTitle>Recent Orders</CardTitle>
+            <CardTitle className="text-slate-900">Recent Orders</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-sm text-slate-500 text-center py-10 border border-dashed rounded-md">
@@ -66,9 +66,9 @@ export default function UserDashboard() {
             </div>
           </CardContent>
         </Card>
-        <Card className="col-span-3">
+        <Card className="col-span-3 border-slate-200 bg-white">
           <CardHeader>
-            <CardTitle>Recommended for you</CardTitle>
+            <CardTitle className="text-slate-900">Recommended for you</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-sm text-slate-500 text-center py-10 border border-dashed rounded-md">

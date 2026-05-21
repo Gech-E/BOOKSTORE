@@ -18,59 +18,83 @@ import {
 } from "@/components/ui/table";
 import { Database, Plus, Pencil, Trash2, Save, X, BookOpen, FolderOpen } from "lucide-react";
 
-const INITIAL_CATEGORIES = [
-  { id: 1, name: "Fiction", slug: "fiction", bookCount: 1 },
-  { id: 2, name: "Science", slug: "science", bookCount: 1 },
-  { id: 3, name: "History", slug: "history", bookCount: 0 },
-  { id: 4, name: "Biography", slug: "biography", bookCount: 0 },
-  { id: 5, name: "Technology", slug: "technology", bookCount: 0 },
-  { id: 6, name: "Philosophy", slug: "philosophy", bookCount: 0 },
-];
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
+import { Loader2 } from "lucide-react";
 
 export default function AdminCategoriesPage() {
   const { user } = useAuthStore();
   const router = useRouter();
-  const [categories, setCategories] = useState(INITIAL_CATEGORIES);
+  const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editName, setEditName] = useState("");
   const [newName, setNewName] = useState("");
   const [showAdd, setShowAdd] = useState(false);
 
-  useEffect(() => {
-    if (user && user.role !== "admin") router.push("/dashboard");
-  }, [user, router]);
+  const { data: categories = [], isLoading } = useQuery({
+    queryKey: ["admin-categories"],
+    queryFn: async () => {
+      const res = await api.get("/categories");
+      return res.data;
+    },
+    enabled: !!user && user.role === "admin",
+  });
 
-  if (!user || user.role !== "admin") return null;
+  const createMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await api.post("/categories", data);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      setNewName("");
+      setShowAdd(false);
+    },
+  });
 
-  const startEdit = (cat: typeof INITIAL_CATEGORIES[0]) => {
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      const res = await api.put(`/categories/${id}`, data);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      setEditingId(null);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await api.delete(`/categories/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+    },
+  });
+
+  const startEdit = (cat: any) => {
     setEditingId(cat.id);
     setEditName(cat.name);
   };
 
   const saveEdit = () => {
-    setCategories((prev) =>
-      prev.map((c) =>
-        c.id === editingId ? { ...c, name: editName, slug: editName.toLowerCase().replace(/\s+/g, "-") } : c
-      )
-    );
-    setEditingId(null);
+    if (!editName.trim()) return;
+    updateMutation.mutate({
+      id: editingId!,
+      data: { name: editName.trim(), slug: editName.trim().toLowerCase().replace(/\s+/g, "-") }
+    });
   };
 
   const addCategory = () => {
     if (!newName.trim()) return;
-    const newCat = {
-      id: Math.max(...categories.map((c) => c.id)) + 1,
+    createMutation.mutate({
       name: newName.trim(),
-      slug: newName.trim().toLowerCase().replace(/\s+/g, "-"),
-      bookCount: 0,
-    };
-    setCategories((prev) => [...prev, newCat]);
-    setNewName("");
-    setShowAdd(false);
+      slug: newName.trim().toLowerCase().replace(/\s+/g, "-")
+    });
   };
 
   const deleteCategory = (id: number) => {
-    setCategories((prev) => prev.filter((c) => c.id !== id));
+    deleteMutation.mutate(id);
   };
 
   return (
@@ -103,8 +127,8 @@ export default function AdminCategoriesPage() {
                   onKeyDown={(e) => e.key === "Enter" && addCategory()}
                 />
               </div>
-              <Button onClick={addCategory} className="bg-slate-900 hover:bg-slate-800 text-white h-10">
-                <Save className="mr-2 h-4 w-4" /> Save
+              <Button onClick={addCategory} disabled={createMutation.isPending} className="bg-slate-900 hover:bg-slate-800 text-white h-10">
+                {createMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} Save
               </Button>
               <Button variant="ghost" onClick={() => setShowAdd(false)} className="text-slate-500 h-10">
                 <X className="h-4 w-4" />
@@ -134,57 +158,71 @@ export default function AdminCategoriesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {categories.map((cat, idx) => (
-                <TableRow key={cat.id} className="hover:bg-slate-50/50">
-                  <TableCell className="text-slate-400 font-mono text-sm">{idx + 1}</TableCell>
-                  <TableCell>
-                    {editingId === cat.id ? (
-                      <Input
-                        value={editName}
-                        onChange={(e) => setEditName(e.target.value)}
-                        className="h-8 text-sm bg-white border-blue-300 max-w-xs"
-                        onKeyDown={(e) => e.key === "Enter" && saveEdit()}
-                        autoFocus
-                      />
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-50 to-emerald-50 border border-slate-100 flex items-center justify-center">
-                          <FolderOpen className="h-4 w-4 text-blue-500" />
-                        </div>
-                        <span className="font-medium text-slate-900">{cat.name}</span>
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-slate-500 font-mono text-sm">{cat.slug}</TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1">
-                      <BookOpen className="h-3.5 w-3.5 text-slate-400" />
-                      <span className="font-medium text-slate-700">{cat.bookCount}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {editingId === cat.id ? (
-                      <div className="flex items-center justify-end gap-1">
-                        <Button size="sm" onClick={saveEdit} className="h-7 bg-emerald-600 hover:bg-emerald-700 text-white text-xs">
-                          <Save className="h-3 w-3 mr-1" /> Save
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setEditingId(null)} className="h-7 text-xs">
-                          Cancel
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" onClick={() => startEdit(cat)} className="h-8 w-8 text-slate-400 hover:text-blue-600">
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => deleteCategory(cat.id)} className="h-8 w-8 text-slate-400 hover:text-red-500">
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    )}
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-10">
+                    <Loader2 className="h-6 w-6 animate-spin mx-auto text-blue-500" />
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : categories.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-10 text-slate-500">
+                    No categories found. Add one to get started.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                categories.map((cat: any, idx: number) => (
+                  <TableRow key={cat.id} className="hover:bg-slate-50/50">
+                    <TableCell className="text-slate-400 font-mono text-sm">{idx + 1}</TableCell>
+                    <TableCell>
+                      {editingId === cat.id ? (
+                        <Input
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          className="h-8 text-sm bg-white border-blue-300 max-w-xs"
+                          onKeyDown={(e) => e.key === "Enter" && saveEdit()}
+                          autoFocus
+                        />
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-50 to-emerald-50 border border-slate-100 flex items-center justify-center">
+                            <FolderOpen className="h-4 w-4 text-blue-500" />
+                          </div>
+                          <span className="font-medium text-slate-900">{cat.name}</span>
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-slate-500 font-mono text-sm">{cat.slug}</TableCell>
+                    <TableCell className="text-center">
+                      <div className="flex items-center justify-center gap-1">
+                        <BookOpen className="h-3.5 w-3.5 text-slate-400" />
+                        <span className="font-medium text-slate-700">{cat.books?.length || 0}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {editingId === cat.id ? (
+                        <div className="flex items-center justify-end gap-1">
+                          <Button size="sm" onClick={saveEdit} disabled={updateMutation.isPending} className="h-7 bg-emerald-600 hover:bg-emerald-700 text-white text-xs">
+                            {updateMutation.isPending ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />} Save
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setEditingId(null)} disabled={updateMutation.isPending} className="h-7 text-xs">
+                            Cancel
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-end gap-1">
+                          <Button variant="ghost" size="icon" onClick={() => startEdit(cat)} className="h-8 w-8 text-slate-400 hover:text-blue-600">
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => deleteCategory(cat.id)} disabled={deleteMutation.isPending} className="h-8 w-8 text-slate-400 hover:text-red-500">
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

@@ -45,3 +45,51 @@ def read_book(
     """
     service = BookService(db)
     return service.get_book(book_id)
+
+@router.put("/{book_id}", response_model=BookResponse)
+def update_book(
+    *,
+    book_id: int,
+    db: Session = Depends(get_db),
+    book_in: BookCreate,
+    current_user = Depends(get_current_admin_user)
+) -> Any:
+    """
+    Update book. (Admin only)
+    """
+    from app.models.book import Book
+    from fastapi import HTTPException
+    
+    book = db.query(Book).filter(Book.id == book_id).first()
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+        
+    for var, value in vars(book_in).items():
+        if value is not None:
+            setattr(book, var, value)
+            
+    db.add(book)
+    db.commit()
+    db.refresh(book)
+    return book
+
+@router.delete("/{book_id}")
+def delete_book(
+    *,
+    book_id: int,
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_admin_user)
+) -> Any:
+    """
+    Delete book. (Admin only)
+    """
+    from app.models.book import Book
+    from fastapi import HTTPException
+    
+    book = db.query(Book).filter(Book.id == book_id).first()
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+        
+    db.delete(book)
+    db.commit()
+    return {"status": "ok"}
