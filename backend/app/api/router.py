@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.api.routes import auth, books, chat, users, categories, orders, wishlist
+from app.api.routes import auth, books, chat, users, categories, orders, wishlist, cart, reviews, stats
 
 api_router = APIRouter()
 api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
@@ -9,3 +9,6 @@ api_router.include_router(users.router, prefix="/users", tags=["users"])
 api_router.include_router(categories.router, prefix="/categories", tags=["categories"])
 api_router.include_router(orders.router, prefix="/orders", tags=["orders"])
 api_router.include_router(wishlist.router, prefix="/wishlist", tags=["wishlist"])
+api_router.include_router(cart.router, prefix="/cart", tags=["cart"])
+api_router.include_router(reviews.router, prefix="/books", tags=["reviews"])
+api_router.include_router(stats.router, prefix="/stats", tags=["stats"])

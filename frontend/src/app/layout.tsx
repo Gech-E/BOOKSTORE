@@ -14,6 +14,7 @@ const geistMono = Geist_Mono({
 
 import Providers from "@/components/providers";
 import ChatBot from "@/components/chatbot";
+import { Toaster } from "@/components/toaster";
 
 export const metadata: Metadata = {
   title: "Bookstore App",
@@ -31,6 +32,7 @@ export default function RootLayout({
         <Providers>
           {children}
           <ChatBot />
+          <Toaster />
         </Providers>
       </body>
     </html>
