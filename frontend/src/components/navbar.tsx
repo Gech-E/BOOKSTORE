@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useAuthStore } from "@/store/auth-store";
+import { useCartStore } from "@/store/cart-store";
 import { Button } from "@/components/ui/button";
 import { BookOpen, User, LogOut, ShoppingCart } from "lucide-react";
 import {
@@ -15,6 +17,15 @@ import {
 
 export default function Navbar() {
   const { user, logout } = useAuthStore();
+  const { itemCount, loadCart } = useCartStore();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    if (user) {
+      loadCart();
+    }
+  }, [user, loadCart]);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
@@ -30,14 +41,16 @@ export default function Navbar() {
           <Link href="/categories" className="transition-colors hover:text-foreground/80 text-foreground/60">Categories</Link>
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          {user ? (
+          {mounted && user ? (
             <div className="flex items-center gap-4">
               <Link href="/cart">
                 <Button variant="ghost" size="icon" className="relative">
                   <ShoppingCart className="h-5 w-5" />
-                  <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">
-                    0
-                  </span>
+                  {itemCount > 0 && (
+                    <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">
+                      {itemCount > 99 ? "99+" : itemCount}
+                    </span>
+                  )}
                 </Button>
               </Link>
               <DropdownMenu>
@@ -72,7 +85,7 @@ export default function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-          ) : (
+          ) : mounted ? (
             <>
               <Link href="/login">
                 <Button variant="ghost">Login</Button>
@@ -81,7 +94,7 @@ export default function Navbar() {
                 <Button className="bg-slate-900 text-white hover:bg-slate-800">Sign Up</Button>
               </Link>
             </>
-          )}
+          ) : null}
         </div>
       </div>
     </header>
